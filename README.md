@@ -457,6 +457,11 @@ A `pay` session needs `order_reference_id`. A `tokenize` session saves a card fo
 `expired`, `canceled`), and `getLastError()` says why the last attempt failed. `cancelElementsSession()` returns a
 session that is confirming or has completed unchanged.
 
+To pay with a saved card, set `card_id` on a `pay` session to a saved card of the order's customer. The card sheet
+then shows that card and asks only for its CVC. `card_id` cannot be combined with `save_card => true`. On success
+`getCard()->getId()` is that card, and `getExpMonth()` and `getExpYear()` are 0. If the card was deleted after the
+session was created, the session is `failed` with the `getLastError()` code `card_unavailable` and nothing was charged.
+
 Only `createElementsSession()` returns the client secret. `var_dump()` and `print_r()` show it as `[redacted]`, while
 `toArray()` and `json_encode()` keep it so that you can send it to the app. Errors carry a stable `code`, such as
 `elements_not_enabled` (403), `session_not_found` (404) or `unavailable` (503), and `retryable`.
