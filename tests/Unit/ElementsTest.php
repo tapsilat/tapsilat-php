@@ -76,6 +76,24 @@ class ElementsTest extends TestCase
         $this->assertSame('https://checkout.tapsilat.dev', $session->getElementsBaseUrl());
     }
 
+    public function testCreatePaySessionSendsTheCardIdOnlyWhenSet()
+    {
+        $this->stubCreate();
+        $fields = ['purpose' => ElementsSessionCreateRequest::PURPOSE_PAY, 'order_reference_id' => 'order-ref-1'];
+
+        $this->api->createElementsSession(new ElementsSessionCreateRequest($fields + ['card_id' => 'card-1']));
+        $this->assertSame(
+            '{"purpose":"pay","order_reference_id":"order-ref-1","card_id":"card-1"}',
+            $this->api->last('POST', '/api/v1/elements/sessions')['body']
+        );
+
+        $this->api->createElementsSession(new ElementsSessionCreateRequest($fields));
+        $this->assertSame(
+            '{"purpose":"pay","order_reference_id":"order-ref-1"}',
+            $this->api->last('POST', '/api/v1/elements/sessions')['body']
+        );
+    }
+
     public function testCreateTokenizeSession()
     {
         $this->api->on(

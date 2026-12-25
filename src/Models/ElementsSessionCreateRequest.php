@@ -30,6 +30,11 @@ class ElementsSessionCreateRequest extends Model
     public $mode;
     /** "pay": lets the buyer save the card. */
     public $save_card;
+    /**
+     * "pay": a saved card of the order's customer. The card sheet shows that card and asks only for its CVC.
+     * Cannot be combined with save_card => true.
+     */
+    public $card_id;
 
     public function toArray()
     {
